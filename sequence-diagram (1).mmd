@@ -1,0 +1,37 @@
+sequenceDiagram
+    autonumber
+    actor U as Utilisateur
+    participant F as Interface (Frontend)
+    participant W as Worker (Node.js/Express)
+    participant B as API Brevo
+
+    U->>F: Remplit le formulaire (nom, email, message)
+    U->>F: Clique sur "Envoyer"
+    F->>F: Valide le formulaire (champs requis, format email)
+    F->>F: Construit le payload JSON
+    F->>W: POST /webhook/birthday-email (payload JSON)
+    activate W
+
+    W->>W: Valide le payload reçu
+    alt Payload invalide
+        W-->>F: 400 Bad Request (erreur de validation)
+        F-->>U: Affiche un message d'erreur
+    else Payload valide
+        W->>W: Construit la requête d'envoi (template email)
+        W->>B: POST /v3/smtp/email (clé API + destinataire + contenu)
+        activate B
+        alt Envoi réussi
+            B-->>W: 201 Created (messageId)
+            deactivate B
+            W-->>F: 200 OK (confirmation)
+            deactivate W
+            F-->>U: Affiche "Email envoyé avec succès"
+            B->>U: Livraison de l'email "Joyeux anniversaire"
+        else Échec Brevo (clé invalide, quota, etc.)
+            B-->>W: 4xx/5xx (erreur)
+            deactivate B
+            W-->>F: 502 Bad Gateway (erreur transmise, sans détails sensibles)
+            deactivate W
+            F-->>U: Affiche un message d'erreur
+        end
+    end
