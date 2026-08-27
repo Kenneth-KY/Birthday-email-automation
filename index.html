@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Automatisation Email Anniversaire</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="card">
+    <h1>🎂 Envoyer un email d'anniversaire</h1>
+    <p class="subtitle">Ce formulaire déclenche un webhook qui appelle l'API Brevo pour envoyer l'email.</p>
+
+    <form id="birthday-form" novalidate>
+      <label for="recipientName">Nom du destinataire</label>
+      <input type="text" id="recipientName" name="recipientName" placeholder="Ex : Awa Ouédraogo" required minlength="2" />
+
+      <label for="recipientEmail">Email du destinataire</label>
+      <input type="email" id="recipientEmail" name="recipientEmail" placeholder="Ex : awa@example.com" required />
+
+      <label for="message">Message de joyeux anniversaire</label>
+      <textarea id="message" name="message" rows="4" placeholder="Écris ton petit mot..." required minlength="5"></textarea>
+
+      <button type="submit" id="submit-btn">Envoyer l'email 🎉</button>
+    </form>
+
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
